@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مسیر یادگیری کسرها</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(to right, #4b6cb7, #182848);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .path-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .path {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 180px;
+            margin: 0 15px;
+            position: relative;
+        }
+        
+        .path.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        
+        .path-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: white;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .path-c .path-icon {
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+        }
+        
+        .path-b .path-icon {
+            background: linear-gradient(to right, #36d1dc, #5b86e5);
+        }
+        
+        .path-a .path-icon {
+            background: linear-gradient(to right, #4CAF50, #8BC34A);
+        }
+        
+        .path-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .path-level {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .path-progress {
+            width: 100%;
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background-color: #4CAF50;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .path-connector {
+            position: absolute;
+            top: 40px;
+            width: 100px;
+            height: 4px;
+            background-color: #ddd;
+            z-index: -1;
+        }
+        
+        .connector-cb {
+            right: 50%;
+            margin-right: -160px;
+        }
+        
+        .connector-ba {
+            left: 50%;
+            margin-left: -160px;
+        }
+        
+        .worksheet-container {
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .worksheet-container.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .worksheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .worksheet-title {
+            font-size: 1.8rem;
+            color: #2c3e50;
+        }
+        
+        .worksheet-status {
+            font-size: 1rem;
+            color: #7f8c8d;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            color: #3498db;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .question {
+            margin-bottom: 20px;
+        }
+        
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-top: 5px;
+            transition: border 0.3s;
+        }
+        
+        input[type="text"]:focus, input[type="number"]:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .shape-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .circle, .rectangle {
+            width: 150px;
+            height: 150px;
+            border: 2px solid #333;
+            position: relative;
+        }
+        
+        .circle {
+            border-radius: 50%;
+        }
+        
+        .pizza-slice {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            background-color: #ffcc80;
+            border: 1px solid #ff9800;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .btn-check {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-check:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-next {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn-next:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-next:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        
+        .btn-prev {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .btn-prev:hover {
+            background-color: #c0392b;
+        }
+        
+        .completion-message {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(to right, #4CAF50, #8BC34A);
+            color: white;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .completion-message.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .success-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            color: #f1c40f;
+        }
+        
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border-radius: 8px;
+            border-right: 5px solid #4CAF50;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        .correct {
+            color: #4CAF50;
+        }
+        
+        .incorrect {
+            color: #e74c3c;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .path-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .path {
+                margin-bottom: 30px;
+            }
+            
+            .path-connector {
+                display: none;
+            }
+            
+            .worksheet-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .worksheet-status {
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>مسیر یادگیری کسرها</h1>
+            <p class="subtitle">یادگیری مرحله‌ای مفاهیم کسرها از سطح پایه تا پیشرفته</p>
+        </header>
+        
+        <div class="path-container">
+            <div class="path-connector connector-cb"></div>
+            <div class="path-connector connector-ba"></div>
+            
+            <div class="path path-c active">
+                <div class="path-icon">
+                    <i class="fas fa-pizza-slice"></i>
+                </div>
+                <div class="path-title">مسیر C</div>
+                <div class="path-level">سطح نیازمند تقویت</div>
+                <div class="path-progress">
+                    <div class="progress-bar" id="progress-c"></div>
+                </div>
+            </div>
+            
+            <div class="path path-b disabled">
+                <div class="path-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <div class="path-title">مسیر B</div>
+                <div class="path-level">سطح متوسط</div>
+                <div class="path-progress">
+                    <div class="progress-bar" id="progress-b"></div>
+                </div>
+            </div>
+            
+            <div class="path path-a disabled">
+                <div class="path-icon">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <div class="path-title">مسیر A</div>
+                <div class="path-level">سطح پیشرفته</div>
+                <div class="path-progress">
+                    <div class="progress-bar" id="progress-a"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- کاربرگ مسیر C -->
+        <div class="worksheet-container active" id="worksheet-c">
+            <div class="worksheet-header">
+                <h2 class="worksheet-title">کاربرگ مسیر C: مهمانی پیتزا</h2>
+                <div class="worksheet-status">سطح: نیازمند تقویت</div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">بخش اول: رنگ‌آمیزی هدفمند</h3>
+                <div class="question">
+                    <p class="question-text">یک دایره به ۸ قسمت مساوی تقسیم شده است. ۵ قسمت آن را قرمز کن. چه کسری قرمز نشده است؟</p>
+                    <div class="shape-container">
+                        <div class="circle" id="pizza-circle">
+                            <!-- دایره با 8 قسمت -->
+                        </div>
+                    </div>
+                    <p>پاسخ: <input type="text" id="c1-answer" placeholder="مثال: 3/8"></p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">بخش دوم: داستان شکم‌وها</h3>
+                <div class="question">
+                    <p class="question-text">رضا ⅔ پیتزا و سارا ¼ همان پیتزا را خورد. چه کسی بیشتر خورده است؟</p>
+                    <div class="shape-container">
+                        <div class="rectangle" id="pizza-comparison">
+                            <!-- شکل مقایسه پیتزا -->
+                        </div>
+                    </div>
+                    <p>پاسخ: <input type="text" id="c2-answer" placeholder="نام فرد"></p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">بخش سوم: جمع‌های تصویری</h3>
+                <div class="question">
+                    <p class="question-text">با استفاده از شکل‌های زیر، حاصل را پیدا کن:</p>
+                    <p>۲/۴ + ۱/۴ = ؟</p>
+                    <p>پاسخ: <input type="text" id="c3-answer" placeholder="مثال: 3/4"></p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">بخش چهارم: واحد کامل</h3>
+                <div class="question">
+                    <p class="question-text">چند تا کسر ¼ لازم است تا یک نان کامل (واحد) درست شود؟</p>
+                    <p>پاسخ: <input type="text" id="c4-answer" placeholder="عدد"></p>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn-check" onclick="checkWorksheet('c')">بررسی پاسخ‌ها</button>
+                <button class="btn-next" id="next-c" onclick="nextWorksheet('c')" disabled>تکمیل کاربرگ و رفتن به مسیر B</button>
+            </div>
+            
+            <div class="result" id="result-c"></div>
+        </div>
+        
+        <!-- کاربرگ مسیر B -->
+        <div class="worksheet-container" id="worksheet-b">
+            <div class="worksheet-header">
+                <h2 class="worksheet-title">کاربرگ مسیر B: کارآگاه کسرها</h2>
+                <div class="worksheet-status">سطح: متوسط</div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">بخش اول: دیوار تساوی</h3>
+                <div class="question">
+                    <p class="question-text">با استفاده از ضرب یا تقسیم، سه کسر مساوی برای کسر ۲/۳ پیدا کن:</p>
+                    <p>۱) <input type="text" id="b1-answer1" placeholder="مثال: 4/6"></p>
+                    <p>۲) <input type="text" id="b1-answer2" placeholder="مثال: 6/9"></p>
+                    <p>۳) <input type="text" id="b1-answer3" placeholder="مثال: 8/12"></p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">بخش دوم: مسابقه روی محور</h3>
+                <div class="question">
+                    <p class="question-text">کسرهای ۱/۲، ۳/۴ و ۲/۵ را از کوچک به بزرگ مرتب کن:</p>
+                    <p>پاسخ: <input type="text" id="b2-answer" placeholder="مثال: 2/5, 1/2, 3/4"></p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">بخش سوم: عملیات در آشپزخانه</h3>
+                <div class="question">
+                    <p class="question-text">مادر برای پخت کیک ¾ لیوان شکر و برای شربت ½ لیوان شکر استفاده کرد. او کلاً چه کسری از لیوان را پر کرده است؟</p>
+                    <p>پاسخ: <input type="text" id="b3-answer" placeholder="مثال: 5/4 یا 1 1/4"></p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">بخش چهارم: جای خالی را پر کن</h3>
+                <div class="question">
+                    <p class="question-text">۲/۵ = ?/۱۰</p>
+                    <p>پاسخ: <input type="text" id="b4-answer" placeholder="عدد"></p>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn-prev" onclick="prevWorksheet('b')">بازگشت به مسیر C</button>
+                <button class="btn-check" onclick="checkWorksheet('b')">بررسی پاسخ‌ها</button>
+                <button class="btn-next" id="next-b" onclick="nextWorksheet('b')" disabled>تکمیل کاربرگ و رفتن به مسیر A</button>
+            </div>
+            
+            <div class="result" id="result-b"></div>
+        </div>
+        
+        <!-- کاربرگ مسیر A -->
+        <div class="worksheet-container" id="worksheet-a">
+            <div class="worksheet-header">
+                <h2 class="worksheet-title">کاربرگ مسیر A: چالش مهندسان کوچک</h2>
+                <div class="worksheet-status">سطح: پیشرفته</div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">بخش اول: معمای اعداد مخلوط</h3>
+                <div class="question">
+                    <p class="question-text">یک ساختمان ۴ طبقه داریم. اگر ارتفاع هر طبقه ۳½ متر باشد، ارتفاع کل ساختمان را به صورت کسر غیرمتعارف (بزرگتر از واحد) بنویس.</p>
+                    <p>پاسخ: <input type="text" id="a1-answer" placeholder="مثال: 14/4"></p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">بخش دوم: پل ارتباطی به اعشار</h3>
+                <div class="question">
+                    <p class="question-text">کسرهای زیر را ابتدا به مخرج ۱۰ یا ۱۰۰ برسان و سپس به صورت اعشاری بنویس:</p>
+                    <p>۱) ۳/۵ = <input type="text" id="a2-answer1" placeholder="مثال: 0.6"></p>
+                    <p>۲) ۷/۲۵ = <input type="text" id="a2-answer2" placeholder="مثال: 0.28"></p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">بخش سوم: تفکر نقادانه</h3>
+                <div class="question">
+                    <p class="question-text">آیا همیشه کسر بزرگتر، مخرج بزرگتری دارد؟ با یک مثال نقض و رسم شکل ثابت کن.</p>
+                    <p>پاسخ: <textarea id="a3-answer" rows="3" placeholder="پاسخ خود را بنویسید..."></textarea></p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">بخش چهارم: مسئله ترکیبی</h3>
+                <div class="question">
+                    <p class="question-text">علی ⅓ پولش را کتاب خرید و ¼ آن را خوراکی. اگر او ۲۴ هزار تومان دیگر داشته باشد، کل پول او چقدر بوده است؟</p>
+                    <p>پاسخ: <input type="text" id="a4-answer" placeholder="عدد به تومان"></p>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn-prev" onclick="prevWorksheet('a')">بازگشت به مسیر B</button>
+                <button class="btn-check" onclick="checkWorksheet('a')">بررسی پاسخ‌ها</button>
+                <button class="btn-next" id="next-a" onclick="completeAll()" disabled>تکمیل تمام مسیرها</button>
+            </div>
+            
+            <div class="result" id="result-a"></div>
+        </div>
+        
+        <div class="completion-message" id="completion-message">
+            <div class="success-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <h2>تبریک! شما تمام مسیرهای یادگیری را با موفقیت تکمیل کردید!</h2>
+            <p>شما از سطح نیازمند تقویت شروع کردید و با پشتکار به سطح پیشرفته رسیدید. این نشان دهنده تلاش و یادگیری عالی شماست.</p>
+            <p>حالا می‌توانید مفاهیم کسرها را به خوبی درک کرده و از آن‌ها در حل مسائل ریاضی استفاده کنید.</p>
+        </div>
+        
+        <footer>
+            <p>طراحی شده توسط مشاور آموزشی - پروژه یادگیری مرحله‌ای کسرها</p>
+            <p>© ۲۰۲۳ - تمامی حقوق محفوظ است</p>
+        </footer>
+    </div>
+
+    <script>
+        // وضعیت پیشرفت کاربر
+        const progress = {
+            c: 0,
+            b: 0,
+            a: 0
+        };
+        
+        // پاسخ‌های صحیح
+        const correctAnswers = {
+            c: {
+                q1: "3/8",
+                q2: "رضا",
+                q3: "3/4",
+                q4: "4"
+            },
+            b: {
+                q1: ["4/6", "6/9", "8/12"],
+                q2: "2/5, 1/2, 3/4",
+                q3: "5/4",
+                q4: "4"
+            },
+            a: {
+                q1: "14/4",
+                q2: ["0.6", "0.28"],
+                q3: "خیر، همیشه کسر بزرگتر مخرج بزرگتری ندارد. مثال: 1/2 و 2/3 که 2/3 بزرگتر است اما مخرج آن (3) از مخرج 1/2 (2) بزرگتر نیست.",
+                q4: "57600"
+            }
+        };
+        
+        // رسم دایره برای بخش اول مسیر C
+        function drawPizzaCircle() {
+            const circle = document.getElementById('pizza-circle');
+            circle.innerHTML = '';
+            
+            // ایجاد 8 قسمت دایره
+            for (let i = 0; i < 8; i++) {
+                const slice = document.createElement('div');
+                slice.style.position = 'absolute';
+                slice.style.width = '50%';
+                slice.style.height = '50%';
+                slice.style.left = '50%';
+                slice.style.top = '0';
+                slice.style.transformOrigin = '0 100%';
+                slice.style.transform = `rotate(${i * 45}deg)`;
+                slice.style.borderRight = '1px solid #333';
+                
+                // 5 قسمت اول را قرمز می‌کنیم
+                if (i < 5) {
+                    slice.style.backgroundColor = 'rgba(255, 0, 0, 0.3)';
+                }
+                
+                circle.appendChild(slice);
+            }
+        }
+        
+        // رسم شکل مقایسه پیتزا برای بخش دوم مسیر C
+        function drawPizzaComparison() {
+            const container = document.getElementById('pizza-comparison');
+            container.innerHTML = '';
+            
+            // پیتزای رضا (⅔)
+            const rezaPizza = document.createElement('div');
+            rezaPizza.style.width = '45%';
+            rezaPizza.style.height = '100%';
+            rezaPizza.style.backgroundColor = '#ffcc80';
+            rezaPizza.style.border = '2px solid #ff9800';
+            rezaPizza.style.borderRadius = '5px';
+            rezaPizza.style.position = 'absolute';
+            rezaPizza.style.left = '0';
+            rezaPizza.style.display = 'flex';
+            rezaPizza.style.alignItems = 'center';
+            rezaPizza.style.justifyContent = 'center';
+            rezaPizza.innerHTML = '<span style="font-weight: bold;">رضا: ⅔</span>';
+            
+            // پیتزای سارا (¼)
+            const saraPizza = document.createElement('div');
+            saraPizza.style.width = '45%';
+            saraPizza.style.height = '100%';
+            saraPizza.style.backgroundColor = '#ffcc80';
+            saraPizza.style.border = '2px solid #ff9800';
+            saraPizza.style.borderRadius = '5px';
+            saraPizza.style.position = 'absolute';
+            saraPizza.style.right = '0';
+            saraPizza.style.display = 'flex';
+            saraPizza.style.alignItems = 'center';
+            saraPizza.style.justifyContent = 'center';
+            saraPizza.innerHTML = '<span style="font-weight: bold;">سارا: ¼</span>';
+            
+            container.appendChild(rezaPizza);
+            container.appendChild(saraPizza);
+        }
+        
+        // بررسی پاسخ‌های کاربرگ
+        function checkWorksheet(path) {
+            let score = 0;
+            let totalQuestions = 0;
+            let resultHTML = '<h3>نتایج بررسی:</h3><ul>';
+            
+            if (path === 'c') {
+                totalQuestions = 4;
+                
+                // بررسی سوال ۱
+                const answer1 = document.getElementById('c1-answer').value.trim();
+                if (answer1 === correctAnswers.c.q1) {
+                    score++;
+                    resultHTML += `<li class="correct">بخش اول: صحیح ✓</li>`;
+                } else {
+                    resultHTML += `<li class="incorrect">بخش اول: نادرست ✗ (پاسخ صحیح: ${correctAnswers.c.q1})</li>`;
+                }
+                
+                // بررسی سوال ۲
+                const answer2 = document.getElementById('c2-answer').value.trim();
+                if (answer2.toLowerCase() === correctAnswers.c.q2.toLowerCase()) {
+                    score++;
+                    resultHTML += `<li class="correct">بخش دوم: صحیح ✓</li>`;
+                } else {
+                    resultHTML += `<li class="incorrect">بخش دوم: نادرست ✗ (پاسخ صحیح: ${correctAnswers.c.q2})</li>`;
+                }
+                
+                // بررسی سوال ۳
+                const answer3 = document.getElementById('c3-answer').value.trim();
+                if (answer3 === correctAnswers.c.q3) {
+                    score++;
+                    resultHTML += `<li class="correct">بخش سوم: صحیح ✓</li>`;
+                } else {
+                    resultHTML += `<li class="incorrect">بخش سوم: نادرست ✗ (پاسخ صحیح: ${correctAnswers.c.q3})</li>`;
+                }
+                
+                // بررسی سوال ۴
+                const answer4 = document.getElementById('c4-answer').value.trim();
+                if (answer4 === correctAnswers.c.q4) {
+                    score++;
+                    resultHTML += `<li class="correct">بخش چهارم: صحیح ✓</li>`;
+                } else {
+                    resultHTML += `<li class="incorrect">بخش چهارم: نادرست ✗ (پاسخ صحیح: ${correctAnswers.c.q4})</li>`;
+                }
+                
+                // به‌روزرسانی پیشرفت
+                progress.c = (score / totalQuestions) * 100;
+                document.getElementById('progress-c').style.width = `${progress.c}%`;
+                
+                // اگر نمره بالای ۷۵٪ باشد، دکمه بعدی فعال می‌شود
+                if (progress.c >= 75) {
+                    document.getElementById('next-c').disabled = false;
+                    resultHTML += `<li><strong>تبریک! شما این کاربرگ را با موفقیت پشت سر گذاشتید. اکنون می‌توانید به مسیر بعدی بروید.</strong></li>`;
+                }
+                
+            } else if (path === 'b') {
+                totalQuestions = 4;
+                
+                // بررسی سوال ۱ (سه پاسخ)
+                const answer1a = document.getElementById('b1-answer1').value.trim();
+                const answer1b = document.getElementById('b1-answer2').value.trim();
+                const answer1c = document.getElementById('b1-answer3').value.trim();
+                
+                let q1Correct = 0;
+                const userAnswers1 = [answer1a, answer1b, answer1c];
+                
+                userAnswers1.forEach(answer => {
+                    if (correctAnswers.b.q1.includes(answer)) {
+                        q1Correct++;
+                    }
+                });
+                
+                if (q1Correct >= 2) {
+                    score++;
+                    resultHTML += `<li class="correct">بخش اول: صحیح ✓ (${q1Correct} از ۳ پاسخ صحیح)</li>`;
+                } else {
+                    resultHTML += `<li class="incorrect">بخش اول: نادرست ✗ (پاسخ‌های صحیح نمونه: ${correctAnswers.b.q1.join('، ')})</li>`;
+                }
+                
+                // بررسی سوال ۲
+                const answer2 = document.getElementById('b2-answer').value.trim();
+                if (answer2.replace(/\s/g, '') === correctAnswers.b.q2.replace(/\s/g, '')) {
+                    score++;
+                    resultHTML += `<li class="correct">بخش دوم: صحیح ✓</li>`;
+                } else {
+                    resultHTML += `<li class="incorrect">بخش دوم: نادرست ✗ (پاسخ صحیح: ${correctAnswers.b.q2})</li>`;
+                }
+                
+                // بررسی سوال ۳
+                const answer3 = document.getElementById('b3-answer').value.trim();
+                if (answer3 === correctAnswers.b.q3 || answer3 === "1 1/4" || answer3 === "1¼") {
+                    score++;
+                    resultHTML += `<li class="correct">بخش سوم: صحیح ✓</li>`;
+                } else {
+                    resultHTML += `<li class="incorrect">بخش سوم: نادرست ✗ (پاسخ صحیح: ${correctAnswers.b.q3} یا 1 1/4)</li>`;
+                }
+                
+                // بررسی سوال ۴
+                const answer4 = document.getElementById('b4-answer').value.trim();
+                if (answer4 === correctAnswers.b.q4) {
+                    score++;
+                    resultHTML += `<li class="correct">بخش چهارم: صحیح ✓</li>`;
+                } else {
+                    resultHTML += `<li class="incorrect">بخش چهارم: نادرست ✗ (پاسخ صحیح: ${correctAnswers.b.q4})</li>`;
+                }
+                
+                // به‌روزرسانی پیشرفت
+                progress.b = (score / totalQuestions) * 100;
+                document.getElementById('progress-b').style.width = `${progress.b}%`;
+                
+                // اگر نمره بالای ۷۵٪ باشد، دکمه بعدی فعال می‌شود
+                if (progress.b >= 75) {
+                    document.getElementById('next-b').disabled = false;
+                    resultHTML += `<li><strong>تبریک! شما این کاربرگ را با موفقیت پشت سر گذاشتید. اکنون می‌توانید به مسیر بعدی بروید.</strong></li>`;
+                }
+                
+            } else if (path === 'a') {
+                totalQuestions = 4;
+                
+                // بررسی سوال ۱
+                const answer1 = document.getElementById('a1-answer').value.trim();
+                if (answer1 === correctAnswers.a.q1) {
+                    score++;
+                    resultHTML += `<li class="correct">بخش اول: صحیح ✓</li>`;
+                } else {
+                    resultHTML += `<li class="incorrect">بخش اول: نادرست ✗ (پاسخ صحیح: ${correctAnswers.a.q1})</li>`;
+                }
+                
+                // بررسی سوال ۲
+                const answer2a = document.getElementById('a2-answer1').value.trim();
+                const answer2b = document.getElementById('a2-answer2').value.trim();
+                
+                if (answer2a === correctAnswers.a.q2[0] && answer2b === correctAnswers.a.q2[1]) {
+                    score++;
+                    resultHTML += `<li class="correct">بخش دوم: صحیح ✓</li>`;
+                } else {
+                    resultHTML += `<li class="incorrect">بخش دوم: نادرست ✗ (پاسخ صحیح: ${correctAnswers.a.q2.join(' و ')})</li>`;
+                }
+                
+                // بررسی سوال ۳ (پاسخ متنی)
+                const answer3 = document.getElementById('a3-answer').value.trim().toLowerCase();
+                const correctAnswer3 = correctAnswers.a.q3.toLowerCase();
+                
+                // بررسی کیفی پاسخ
+                if (answer3.includes("خیر") || answer3.includes("نه") || answer3.length > 20) {
+                    score++;
+                    resultHTML += `<li class="correct">بخش سوم: صحیح ✓</li>`;
+                } else {
+                    resultHTML += `<li class="incorrect">بخش سوم: نیاز به توضیح بیشتر ✗</li>`;
+                }
+                
+                // بررسی سوال ۴
+                const answer4 = document.getElementById('a4-answer').value.trim();
+                if (answer4 === correctAnswers.a.q4) {
+                    score++;
+                    resultHTML += `<li class="correct">بخش چهارم: صحیح ✓</li>`;
+                } else {
+                    resultHTML += `<li class="incorrect">بخش چهارم: نادرست ✗ (پاسخ صحیح: ${correctAnswers.a.q4})</li>`;
+                }
+                
+                // به‌روزرسانی پیشرفت
+                progress.a = (score / totalQuestions) * 100;
+                document.getElementById('progress-a').style.width = `${progress.a}%`;
+                
+                // اگر نمره بالای ۷۵٪ باشد، دکمه بعدی فعال می‌شود
+                if (progress.a >= 75) {
+                    document.getElementById('next-a').disabled = false;
+                    resultHTML += `<li><strong>تبریک! شما این کاربرگ را با موفقیت پشت سر گذاشتید. اکنون می‌توانید آموزش خود را تکمیل کنید.</strong></li>`;
+                }
+            }
+            
+            resultHTML += `</ul><p><strong>نمره شما: ${score} از ${totalQuestions} (${Math.round((score/totalQuestions)*100)}%)</strong></p>`;
+            
+            const resultElement = document.getElementById(`result-${path}`);
+            resultElement.innerHTML = resultHTML;
+            resultElement.classList.add('show');
+            
+            // اسکرول به نتایج
+            resultElement.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // رفتن به کاربرگ بعدی
+        function nextWorksheet(currentPath) {
+            // مخفی کردن کاربرگ فعلی
+            document.getElementById(`worksheet-${currentPath}`).classList.remove('active');
+            
+            if (currentPath === 'c') {
+                // فعال کردن مسیر B
+                document.querySelector('.path-b').classList.remove('disabled');
+                // نمایش کاربرگ B
+                document.getElementById('worksheet-b').classList.add('active');
+                // اتصال دهنده بین C و B را پررنگ می‌کنیم
+                document.querySelector('.connector-cb').style.backgroundColor = '#4CAF50';
+            } else if (currentPath === 'b') {
+                // فعال کردن مسیر A
+                document.querySelector('.path-a').classList.remove('disabled');
+                // نمایش کاربرگ A
+                document.getElementById('worksheet-a').classList.add('active');
+                // اتصال دهنده بین B و A را پررنگ می‌کنیم
+                document.querySelector('.connector-ba').style.backgroundColor = '#4CAF50';
+            }
+        }
+        
+        // بازگشت به کاربرگ قبلی
+        function prevWorksheet(currentPath) {
+            // مخفی کردن کاربرگ فعلی
+            document.getElementById(`worksheet-${currentPath}`).classList.remove('active');
+            
+            if (currentPath === 'b') {
+                // نمایش کاربرگ C
+                document.getElementById('worksheet-c').classList.add('active');
+            } else if (currentPath === 'a') {
+                // نمایش کاربرگ B
+                document.getElementById('worksheet-b').classList.add('active');
+            }
+        }
+        
+        // تکمیل تمام مسیرها
+        function completeAll() {
+            // مخفی کردن کاربرگ A
+            document.getElementById('worksheet-a').classList.remove('active');
+            // نمایش پیام تبریک
+            document.getElementById('completion-message').classList.add('show');
+            // اسکرول به پیام تبریک
+            document.getElementById('completion-message').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // مقداردهی اولیه هنگام بارگذاری صفحه
+        window.onload = function() {
+            drawPizzaCircle();
+            drawPizzaComparison();
+        };
+    </script>
+</body>
+</html>
